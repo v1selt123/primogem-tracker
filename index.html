@@ -1,0 +1,2009 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0c1729" />
+  <meta name="description" content="Личный трекер примогемов и круток до Царицы." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Primogem Tracker" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>Primogem Tracker — Your Journey to the Stars</title>
+  <style>
+    :root {
+      --bg-top: #070e1a;
+      --bg-mid: #0c1729;
+      --bg-bot: #08111f;
+      --card-bg: rgba(16, 29, 49, 0.86);
+      --card-bg-elevated: rgba(21, 38, 63, 0.94);
+      --card-border: rgba(132, 168, 219, 0.16);
+      --card-border-strong: rgba(154, 192, 245, 0.28);
+      --input-bg: rgba(8, 16, 29, 0.78);
+      --text-main: #eef4ff;
+      --text-muted: #8ea3c2;
+      --text-dim: #5f7596;
+      --gold: #dfc07a;
+      --gold-hover: #ebd08f;
+      --gold-text: #161d2b;
+      --cyan: #7dd3fc;
+      --cyan-soft: rgba(125, 211, 252, 0.14);
+      --green: #6ee7b7;
+      --green-soft: rgba(110, 231, 183, 0.14);
+      --danger: #f87171;
+      --danger-bg: rgba(127, 29, 29, 0.45);
+      --danger-border: rgba(248, 113, 113, 0.32);
+      --btn-secondary: rgba(34, 54, 84, 0.85);
+      --btn-secondary-hover: rgba(45, 70, 108, 0.95);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 11px;
+      --shadow-card: 0 14px 34px rgba(2, 6, 15, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 104, 178, 0.22), transparent 42%),
+        radial-gradient(circle at 86% 24%, rgba(223, 192, 122, 0.08), transparent 36%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 50%, var(--bg-bot) 100%);
+      background-attachment: fixed;
+      line-height: 1.45;
+      padding: 18px 14px 40px;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Storage warning banner if localStorage is blocked on file:// */
+    .storage-banner {
+      display: none;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      background: rgba(127, 29, 29, 0.48);
+      border: 1px solid rgba(248, 113, 113, 0.38);
+      color: #fecaca;
+      font-size: 12px;
+      line-height: 1.42;
+    }
+
+    .storage-banner.visible {
+      display: block;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 4px 2px 2px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, #6994cf 0%, #3d6299 100%);
+      border: 1px solid rgba(203, 226, 255, 0.35);
+      box-shadow: 0 8px 20px rgba(32, 64, 115, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.13em;
+      color: var(--text-main);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--card-border-strong);
+      background: rgba(18, 33, 56, 0.85);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .pill-toggle:hover {
+      background: rgba(28, 49, 82, 0.95);
+      color: var(--text-main);
+    }
+
+    .pill-toggle.active {
+      border-color: rgba(223, 192, 122, 0.48);
+      background: rgba(223, 192, 122, 0.14);
+      color: var(--gold);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    /* Hero Balance Card */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(25, 46, 78, 0.92) 0%, rgba(14, 26, 46, 0.94) 100%);
+      border-color: var(--card-border-strong);
+      padding: 20px;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      right: -12px;
+      bottom: -24px;
+      width: 148px;
+      height: 148px;
+      opacity: 0.07;
+      pointer-events: none;
+    }
+
+    .hero-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .hero-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .local-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      border: 1px solid var(--card-border-strong);
+      border-radius: 999px;
+      padding: 3px 9px;
+      background: rgba(9, 17, 30, 0.5);
+    }
+
+    .hero-balance-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-balance {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-star {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 10px rgba(125, 211, 252, 0.5));
+    }
+
+    .hero-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(10, 19, 34, 0.68);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      color: var(--text-main);
+    }
+
+    .meta-pill.positive {
+      color: var(--green);
+      border-color: rgba(110, 231, 183, 0.25);
+      background: rgba(110, 231, 183, 0.08);
+    }
+
+    .meta-pill.fates {
+      color: var(--gold);
+      border-color: rgba(223, 192, 122, 0.28);
+      background: rgba(223, 192, 122, 0.09);
+    }
+
+    /* 3 Mini Stat Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-md);
+      padding: 13px 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-title {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .stat-sub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 13px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .section-title .spark {
+      color: var(--cyan);
+      font-size: 14px;
+    }
+
+    .section-hint {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Inputs & Buttons */
+    .input-field {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--card-border-strong);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 15px;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .input-field::placeholder {
+      color: var(--text-dim);
+    }
+
+    .input-field:focus {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 3px rgba(223, 192, 122, 0.14);
+    }
+
+    input[type="date"].input-field {
+      color-scheme: dark;
+      font-size: 14px;
+      padding: 10px 12px;
+    }
+
+    .input-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .input-row-split {
+      display: grid;
+      grid-template-columns: 142px 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 390px) {
+      .input-row-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-caption {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .btn-gold {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      border: none;
+      background: linear-gradient(180deg, #e5c883 0%, #d4b165 100%);
+      color: var(--gold-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.18s ease;
+      box-shadow: 0 6px 18px rgba(212, 177, 101, 0.25);
+    }
+
+    .btn-gold:hover {
+      filter: brightness(1.05);
+    }
+
+    .btn-gold:active {
+      transform: scale(0.99);
+    }
+
+    .btn-secondary {
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--card-border-strong);
+      background: var(--btn-secondary);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-secondary:hover {
+      background: var(--btn-secondary-hover);
+    }
+
+    .btn-ghost-sm {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: rgba(10, 19, 34, 0.55);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-ghost-sm:hover {
+      color: var(--text-main);
+      border-color: var(--card-border-strong);
+    }
+
+    .helper-text {
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .inline-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Quick Fates Controls */
+    .fates-quick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .fates-step-btn {
+      flex: 1;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--card-border-strong);
+      background: rgba(24, 42, 70, 0.8);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .fates-step-btn:hover {
+      background: rgba(36, 61, 99, 0.95);
+    }
+
+    /* Goal Progress */
+    .goal-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 12px;
+      margin-bottom: 6px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(8, 16, 29, 0.85);
+      border: 1px solid var(--card-border);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #60a5fa 0%, #dfc07a 100%);
+      transition: width 0.3s ease;
+    }
+
+    .goal-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 7px;
+    }
+
+    /* Chart */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .range-btn {
+      padding: 4px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border);
+      background: rgba(9, 17, 30, 0.55);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .range-btn.active {
+      border-color: rgba(125, 211, 252, 0.4);
+      background: rgba(125, 211, 252, 0.14);
+      color: var(--cyan);
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      height: 195px;
+      margin-top: 4px;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .chart-tooltip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(9, 17, 30, 0.65);
+      border: 1px solid var(--card-border);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .chart-tooltip strong {
+      color: var(--text-main);
+    }
+
+    /* History List */
+    .history-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .btn-danger-soft {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--danger-border);
+      background: var(--danger-bg);
+      color: #fecaca;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.16s ease;
+    }
+
+    .btn-danger-soft:hover {
+      filter: brightness(1.12);
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .history-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(132, 168, 219, 0.25);
+      border-radius: 999px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(9, 17, 30, 0.64);
+      border: 1px solid var(--card-border);
+      cursor: pointer;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .history-item:hover {
+      border-color: rgba(223, 192, 122, 0.42);
+      background: rgba(14, 26, 46, 0.88);
+    }
+
+    .history-left {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .history-date-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .history-date {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .history-note {
+      font-size: 11px;
+      color: var(--gold);
+      background: rgba(223, 192, 122, 0.12);
+      border: 1px solid rgba(223, 192, 122, 0.25);
+      padding: 1px 7px;
+      border-radius: 999px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .history-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .history-delta {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .history-delta.pos {
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .history-delta.zero {
+      color: var(--text-muted);
+      background: rgba(142, 163, 194, 0.1);
+    }
+
+    .history-delta.neg {
+      color: var(--danger);
+      background: rgba(248, 113, 113, 0.14);
+    }
+
+    .edit-icon-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid var(--card-border-strong);
+      background: rgba(24, 42, 70, 0.72);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .history-item:hover .edit-icon-btn {
+      color: var(--gold);
+      border-color: rgba(223, 192, 122, 0.45);
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 4px 8px 0;
+      line-height: 1.45;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 8, 18, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-bg-elevated);
+      border: 1px solid var(--card-border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 4px;
+    }
+
+    .modal-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: rgba(9, 17, 30, 0.62);
+      border: 1px solid var(--card-border);
+      margin-top: 6px;
+      cursor: pointer;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      margin-top: 2px;
+      accent-color: var(--gold);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .checkbox-text {
+      font-size: 12px;
+      color: var(--text-main);
+      line-height: 1.38;
+    }
+
+    .checkbox-sub {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .cascade-preview {
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: rgba(125, 211, 252, 0.08);
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      font-size: 11.5px;
+      color: var(--cyan);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .modal-actions .btn-secondary {
+      flex: 1;
+      padding: 11px;
+    }
+
+    .modal-actions .btn-gold {
+      flex: 1.4;
+      margin-top: 0;
+      padding: 11px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(18, 34, 58, 0.96);
+      border: 1px solid rgba(223, 192, 122, 0.45);
+      color: var(--text-main);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="storage-banner" id="storageBanner">
+      <strong>Внимание:</strong> браузер блокирует постоянное хранилище для этого окна (например, при открытии локального файла в изолированном режиме или приватной вкладке). Изменения сохраняются только в текущей сессии — используй кнопку <strong>«Экспорт»</strong> перед закрытием, чтобы не потерять данные.
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#DCEBFF" />
+            <path d="M12 5.2L13.7 10.3L18.8 12L13.7 13.7L12 18.8L10.3 13.7L5.2 12L10.3 10.3L12 5.2Z" fill="#7DD3FC" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Primogem Tracker</div>
+          <div class="brand-sub">Your Journey to the Stars</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="pill-toggle" id="toggleFatesBtn" title="Показать или скрыть ввод готовых круток">
+          ✨ Крутки
+        </button>
+        <button type="button" class="pill-toggle" id="toggleGoalBtn" title="Показать или скрыть цель накопления">
+          🎯 Цель
+        </button>
+      </div>
+    </header>
+
+    <!-- Hero Balance Card -->
+    <section class="card hero-card">
+      <svg class="hero-watermark" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+        <path d="M50 4L61 39L96 50L61 61L50 96L39 61L4 50L39 39L50 4Z" fill="#93C5FD" />
+      </svg>
+
+      <div class="hero-top-row">
+        <div class="hero-label">Текущий запас примогемов</div>
+        <span class="local-badge" id="storageBadge">LOCAL SAVE</span>
+      </div>
+
+      <div class="hero-balance-row">
+        <div class="hero-balance" id="heroBalance">0</div>
+        <svg class="hero-star" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="primoGrad" x1="4" y1="4" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E0F2FE" />
+              <stop offset="55%" stop-color="#7DD3FC" />
+              <stop offset="100%" stop-color="#C084FC" />
+            </linearGradient>
+          </defs>
+          <path d="M14 1.5L17.3 10.7L26.5 14L17.3 17.3L14 26.5L10.7 17.3L1.5 14L10.7 10.7L14 1.5Z" fill="url(#primoGrad)" />
+        </svg>
+      </div>
+
+      <div class="hero-meta" id="heroMeta"></div>
+    </section>
+
+    <!-- 3 Summary Stats -->
+    <section class="stats-grid">
+      <div class="stat-box">
+        <div class="stat-title">За 7 дней</div>
+        <div class="stat-value" id="stat7Days">+0</div>
+        <div class="stat-sub" id="stat7Sub">0 круток</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">За 30 дней</div>
+        <div class="stat-value" id="stat30Days">+0</div>
+        <div class="stat-sub" id="stat30Sub">0 круток</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-title">В молитвах</div>
+        <div class="stat-value" id="statWishes">0</div>
+        <div class="stat-sub" id="statWishesSub">ост. 0</div>
+      </div>
+    </section>
+
+    <!-- Update Balance Card -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title"><span class="spark">✦</span> Обновить баланс</div>
+        <button type="button" class="btn-ghost-sm" id="setTodayBtn" title="Сбросить дату на сегодняшнюю">Сегодня</button>
+      </div>
+
+      <div class="input-stack">
+        <div>
+          <label class="field-caption" for="balanceInput">Текущий баланс примогемов</label>
+          <input
+            type="number"
+            inputmode="numeric"
+            min="0"
+            step="1"
+            id="balanceInput"
+            class="input-field"
+            placeholder="Например, 35840"
+          />
+        </div>
+
+        <div class="input-row-split">
+          <div>
+            <label class="field-caption" for="dateInput">Дата</label>
+            <input
+              type="date"
+              id="dateInput"
+              class="input-field"
+            />
+          </div>
+          <div>
+            <label class="field-caption" for="noteInput">Заметка (необязательно)</label>
+            <input
+              type="text"
+              id="noteInput"
+              class="input-field"
+              placeholder="Бездна, ивент, луна..."
+            />
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-gold" id="saveBalanceBtn">Сохранить</button>
+
+      <div class="helper-text">
+        Вводи полный текущий баланс. Можно выбрать любую дату и добавить заметку. Если запись за выбранную дату уже существует, она обновится (а при выборе прошедшей даты — встанет на своё место в истории).
+      </div>
+    </section>
+
+    <!-- Collapsible Saved Fates (Ready Wishes) Card -->
+    <section class="card hidden" id="fatesCard">
+      <div class="section-header">
+        <div class="section-title"><span class="spark">✦</span> Готовые крутки (Судьбы)</div>
+        <button type="button" class="btn-ghost-sm" id="hideFatesBtn">Скрыть</button>
+      </div>
+
+      <div class="inline-row">
+        <input
+          type="number"
+          inputmode="numeric"
+          min="0"
+          step="1"
+          id="fatesInput"
+          class="input-field"
+          placeholder="Количество Переплетающихся судеб"
+        />
+        <button type="button" class="btn-secondary" id="saveFatesBtn">Задать</button>
+      </div>
+
+      <div class="fates-quick-row">
+        <button type="button" class="fates-step-btn" data-fate-step="-1">-1</button>
+        <button type="button" class="fates-step-btn" data-fate-step="+1">+1</button>
+        <button type="button" class="fates-step-btn" data-fate-step="+5">+5</button>
+        <button type="button" class="fates-step-btn" data-fate-step="+10">+10</button>
+      </div>
+
+      <div class="helper-text">
+        Учитываются без привязки к дате и источнику и автоматически суммируются с молитвами из примогемов.
+      </div>
+    </section>
+
+    <!-- Collapsible Goal Card -->
+    <section class="card hidden" id="goalCard">
+      <div class="section-header">
+        <div class="section-title"><span class="spark">✦</span> Цель накопления</div>
+        <button type="button" class="btn-ghost-sm" id="hideGoalBtn">Скрыть</button>
+      </div>
+
+      <div class="inline-row">
+        <input
+          type="number"
+          inputmode="numeric"
+          min="1"
+          step="1"
+          id="goalInput"
+          class="input-field"
+          placeholder="Цель в примогемах (напр. 57600)"
+        />
+        <button type="button" class="btn-secondary" id="saveGoalBtn">Задать</button>
+      </div>
+
+      <div class="goal-stats">
+        <span id="goalCurrentLabel">Текущий запас: 0</span>
+        <span id="goalPercentLabel">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="goalProgressFill"></div>
+      </div>
+      <div class="goal-footer">
+        <span id="goalRemainingLabel">Укажи цель</span>
+        <span>1 молитва = 160</span>
+      </div>
+    </section>
+
+    <!-- Chart Card -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title"><span class="spark">✦</span> Динамика накоплений</div>
+        <div class="chart-controls">
+          <button type="button" class="range-btn active" data-chart-range="30">30 дн.</button>
+          <button type="button" class="range-btn" data-chart-range="all">Всё</button>
+        </div>
+      </div>
+
+      <div class="chart-wrap">
+        <svg class="chart-svg" id="chartSvg" viewBox="0 0 420 190" preserveAspectRatio="none"></svg>
+      </div>
+
+      <div class="chart-tooltip" id="chartTooltip">
+        <span>Нажми на точку графика для деталей</span>
+        <strong id="chartLatestTag">—</strong>
+      </div>
+    </section>
+
+    <!-- History Card -->
+    <section class="card">
+      <div class="section-header">
+        <div class="section-title"><span class="spark">✦</span> История</div>
+        <span class="section-hint" id="historyCountLabel">0 записей</span>
+      </div>
+
+      <div class="history-toolbar">
+        <button type="button" class="btn-secondary" id="exportBtn">Экспорт</button>
+        <button type="button" class="btn-secondary" id="importBtn">Импорт</button>
+        <button type="button" class="btn-danger-soft" id="resetSeedBtn">Сброс к базе</button>
+        <input type="file" id="importFileInput" accept=".json,application/json" style="display: none;" />
+      </div>
+
+      <div class="history-list" id="historyList"></div>
+    </section>
+
+    <div class="footer-note">
+      Данные хранятся локально в этом браузере. Нажми на любую запись в истории, чтобы отредактировать дату, баланс, прирост или заметку с пересчётом последующих дней.
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div class="modal-backdrop" id="editModalBackdrop" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="modal-title" id="editModalTitle">Редактировать запись</div>
+      <div class="modal-subtitle" id="editModalSubtitle">Дата: —</div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="editCalendarInput">Календарная дата</label>
+          <input type="date" id="editCalendarInput" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editDateInput">Отображаемая подпись</label>
+          <input type="text" id="editDateInput" class="input-field" placeholder="Например: 12.12" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="form-group">
+          <label class="form-label" for="editBalanceInput">Баланс на конец дня</label>
+          <input type="number" inputmode="numeric" min="0" step="1" id="editBalanceInput" class="input-field" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="editDeltaInput">Прирост за день</label>
+          <input type="number" inputmode="numeric" step="1" id="editDeltaInput" class="input-field" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="editNoteInput">Заметка (необязательно)</label>
+        <input type="text" id="editNoteInput" class="input-field" placeholder="Например: +150 + 13260 донат" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="editCascadeCheck" checked />
+        <span class="checkbox-text">
+          Пересчитать все последующие дни
+          <span class="checkbox-sub">Сохранит суточный прирост следующих записей и сдвинет их итоговый баланс на разницу изменения.</span>
+        </span>
+      </label>
+
+      <div class="cascade-preview" id="cascadePreview">Изменение баланса: 0 ✦</div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelEditBtn">Отмена</button>
+        <button type="button" class="btn-gold" id="applyEditBtn">Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "primogem_tracker_v5_data";
+      const FALLBACK_KEYS = ["primogem_tracker_v4_data", "primogem_tracker_v3_data"];
+      const WINDOW_NAME_PREFIX = "PRIMOGEM_TRACKER_STATE_V5:";
+
+      const SEED_ENTRIES = [
+        { id: "seed-01", dateKey: "2026-11-04", label: "~28.10–04.11", prevBalance: 0, balance: 3584, note: "Старт фарма до Царицы" },
+        { id: "seed-02", dateKey: "2026-11-05", label: "05.11", prevBalance: 3584, balance: 6440, note: "" },
+        { id: "seed-03", dateKey: "2026-11-06", label: "06.11", prevBalance: 6440, balance: 8247, note: "" },
+        { id: "seed-04", dateKey: "2026-11-07", label: "07.11", prevBalance: 8247, balance: 8398, note: "" },
+        { id: "seed-05", dateKey: "2026-11-08", label: "08.11", prevBalance: 8398, balance: 8548, note: "" },
+        { id: "seed-06", dateKey: "2026-11-09", label: "09.11", prevBalance: 8548, balance: 9003, note: "" },
+        { id: "seed-07", dateKey: "2026-11-10", label: "10.11", prevBalance: 9003, balance: 9337, note: "" },
+        { id: "seed-08", dateKey: "2026-11-11", label: "11.11", prevBalance: 9337, balance: 9937, note: "" },
+        { id: "seed-09", dateKey: "2026-11-12", label: "12.11", prevBalance: 9937, balance: 10097, note: "" },
+        { id: "seed-10", dateKey: "2026-11-13", label: "13.11", prevBalance: 10097, balance: 10331, note: "" },
+        { id: "seed-11", dateKey: "2026-11-14", label: "14.11", prevBalance: 10321, balance: 10555, note: "" },
+        { id: "seed-12", dateKey: "2026-11-15", label: "15.11", prevBalance: 10555, balance: 11214, note: "" },
+        { id: "seed-13", dateKey: "2026-11-16", label: "16.11", prevBalance: 11214, balance: 12331, note: "" },
+        { id: "seed-14", dateKey: "2026-11-17", label: "17.11", prevBalance: 12331, balance: 12931, note: "" },
+        { id: "seed-15", dateKey: "2026-11-18", label: "18.11", prevBalance: 12931, balance: 13081, note: "" },
+        { id: "seed-16", dateKey: "2026-11-19", label: "19.11", prevBalance: 13081, balance: 13231, note: "" },
+        { id: "seed-17", dateKey: "2026-11-20", label: "20.11", prevBalance: 13231, balance: 13523, note: "" },
+        { id: "seed-18", dateKey: "2026-11-21", label: "21.11", prevBalance: 13523, balance: 14234, note: "" },
+        { id: "seed-19", dateKey: "2026-11-22", label: "22.11", prevBalance: 14234, balance: 14464, note: "" },
+        { id: "seed-20", dateKey: "2026-11-23", label: "23.11", prevBalance: 14464, balance: 14721, note: "" },
+        { id: "seed-21", dateKey: "2026-11-24", label: "24.11", prevBalance: 14721, balance: 15014, note: "" },
+        { id: "seed-22", dateKey: "2026-11-25", label: "25.11", prevBalance: 15014, balance: 15974, note: "" },
+        { id: "seed-23", dateKey: "2026-11-26", label: "26.11", prevBalance: 15974, balance: 16124, note: "" },
+        { id: "seed-24", dateKey: "2026-11-27", label: "27.11", prevBalance: 16124, balance: 16374, note: "" },
+        { id: "seed-25", dateKey: "2026-11-28", label: "28.11", prevBalance: 16374, balance: 16604, note: "" },
+        { id: "seed-26", dateKey: "2026-11-29", label: "29.11", prevBalance: 16604, balance: 16849, note: "" },
+        { id: "seed-27", dateKey: "2026-11-30", label: "30.11", prevBalance: 16849, balance: 17224, note: "" },
+        { id: "seed-28", dateKey: "2026-12-01", label: "01.12", prevBalance: 17224, balance: 18254, note: "" },
+        { id: "seed-29", dateKey: "2026-12-02", label: "02.12", prevBalance: 18254, balance: 18450, note: "" },
+        { id: "seed-30", dateKey: "2026-12-03", label: "03.12", prevBalance: 18450, balance: 31860, note: "+150 + 13 260 донат" },
+        { id: "seed-31", dateKey: "2026-12-04", label: "04.12", prevBalance: 31860, balance: 33000, note: "" },
+        { id: "seed-32", dateKey: "2026-12-05", label: "05.12", prevBalance: 33000, balance: 33585, note: "" },
+        { id: "seed-33", dateKey: "2026-12-06", label: "06.12", prevBalance: 33585, balance: 33789, note: "" },
+        { id: "seed-34", dateKey: "2026-12-07", label: "07.12", prevBalance: 33789, balance: 33984, note: "" },
+        { id: "seed-35", dateKey: "2026-12-08", label: "08.12", prevBalance: 33984, balance: 34339, note: "" },
+        { id: "seed-36", dateKey: "2026-12-09", label: "09.12", prevBalance: 34339, balance: 34489, note: "" },
+        { id: "seed-37", dateKey: "2026-12-10", label: "10.12", prevBalance: 34489, balance: 34639, note: "" },
+        { id: "seed-38", dateKey: "2026-12-11", label: "11.12", prevBalance: 34639, balance: 35244, note: "" }
+      ];
+
+      let storageAvailable = true;
+      let memoryStore = null;
+
+      function probeStorage() {
+        try {
+          const probeKey = "__primogem_storage_probe__";
+          window.localStorage.setItem(probeKey, "1");
+          window.localStorage.removeItem(probeKey);
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function readRawStorage() {
+        if (storageAvailable) {
+          try {
+            const keys = [STORAGE_KEY, ...FALLBACK_KEYS];
+            for (let i = 0; i < keys.length; i++) {
+              const val = window.localStorage.getItem(keys[i]);
+              if (val) return val;
+            }
+          } catch (err) {
+            storageAvailable = false;
+          }
+        }
+
+        // Secondary fallback via window.name when localStorage is blocked
+        try {
+          if (typeof window.name === "string" && window.name.startsWith(WINDOW_NAME_PREFIX)) {
+            return window.name.slice(WINDOW_NAME_PREFIX.length);
+          }
+        } catch (err) {}
+
+        return memoryStore;
+      }
+
+      function writeRawStorage(serialized) {
+        memoryStore = serialized;
+
+        try {
+          if (typeof window.name === "string") {
+            window.name = WINDOW_NAME_PREFIX + serialized;
+          }
+        } catch (err) {}
+
+        if (!storageAvailable) {
+          return false;
+        }
+
+        try {
+          window.localStorage.setItem(STORAGE_KEY, serialized);
+          return true;
+        } catch (err) {
+          storageAvailable = false;
+          updateStorageBanner();
+          return false;
+        }
+      }
+
+      function updateStorageBanner() {
+        const banner = document.getElementById("storageBanner");
+        const badge = document.getElementById("storageBadge");
+        if (!banner || !badge) return;
+        if (!storageAvailable) {
+          banner.classList.add("visible");
+          badge.textContent = "SESSION ONLY";
+        } else {
+          banner.classList.remove("visible");
+          badge.textContent = "LOCAL SAVE";
+        }
+      }
+
+      function cloneSeedEntries() {
+        return SEED_ENTRIES.map(item => ({ ...item }));
+      }
+
+      function createDefaultState() {
+        return {
+          entries: cloneSeedEntries(),
+          goal: 57600,
+          showGoal: false,
+          savedFates: 0,
+          showFates: false,
+          chartRange: "30"
+        };
+      }
+
+      function sanitizeState(parsed) {
+        if (!parsed || !Array.isArray(parsed.entries) || parsed.entries.length === 0) {
+          return createDefaultState();
+        }
+        return {
+          entries: recalculatePrevBalances(parsed.entries.map((e, idx) => ({
+            id: String(e.id || `entry-${idx}`),
+            dateKey: String(e.dateKey || ""),
+            label: String(e.label || e.dateKey || `Запись ${idx + 1}`),
+            prevBalance: Number.isFinite(Number(e.prevBalance)) ? Number(e.prevBalance) : 0,
+            balance: Math.max(0, Math.round(Number(e.balance) || 0)),
+            note: typeof e.note === "string" ? e.note : ""
+          }))),
+          goal: Number.isFinite(Number(parsed.goal)) && Number(parsed.goal) > 0 ? Math.round(Number(parsed.goal)) : 57600,
+          showGoal: Boolean(parsed.showGoal),
+          savedFates: Number.isFinite(Number(parsed.savedFates)) && Number(parsed.savedFates) >= 0 ? Math.round(Number(parsed.savedFates)) : 0,
+          showFates: Boolean(parsed.showFates),
+          chartRange: parsed.chartRange === "all" ? "all" : "30"
+        };
+      }
+
+      function loadState() {
+        storageAvailable = probeStorage();
+        try {
+          const raw = readRawStorage();
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          return sanitizeState(parsed);
+        } catch (err) {
+          return createDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let editingIndex = null;
+
+      function saveState() {
+        const serialized = JSON.stringify(state);
+        const persisted = writeRawStorage(serialized);
+        if (!persisted) {
+          showToast("Сохранено для текущей сессии (экспортируй JSON перед закрытием)");
+        }
+      }
+
+      function formatNum(num) {
+        return Math.round(Number(num) || 0).toLocaleString("ru-RU");
+      }
+
+      function formatSigned(num) {
+        const val = Math.round(Number(num) || 0);
+        if (val > 0) return `+${formatNum(val)}`;
+        if (val < 0) return `−${formatNum(Math.abs(val))}`;
+        return "0";
+      }
+
+      function formatDateKeyToLabel(dateKey) {
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateKey || "").trim());
+        if (!match) return String(dateKey || "");
+        return `${match[3]}.${match[2]}`;
+      }
+
+      function getTodayInfo() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        return {
+          dateKey: `${yyyy}-${mm}-${dd}`,
+          label: `${dd}.${mm}`
+        };
+      }
+
+      function setDefaultDateInput() {
+        const dateInput = document.getElementById("dateInput");
+        if (dateInput) {
+          dateInput.value = getTodayInfo().dateKey;
+        }
+      }
+
+      function showToast(message) {
+        const toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2300);
+      }
+
+      function recalculatePrevBalances(entries) {
+        if (!Array.isArray(entries) || entries.length === 0) return [];
+        for (let i = 1; i < entries.length; i++) {
+          entries[i].prevBalance = Math.max(0, Math.round(Number(entries[i - 1].balance) || 0));
+        }
+        return entries;
+      }
+
+      function getEntryDelta(entry) {
+        return entry.balance - entry.prevBalance;
+      }
+
+      function renderVisibilityControls() {
+        const goalCard = document.getElementById("goalCard");
+        const toggleGoalBtn = document.getElementById("toggleGoalBtn");
+        goalCard.classList.toggle("hidden", !state.showGoal);
+        toggleGoalBtn.classList.toggle("active", state.showGoal);
+
+        const fatesCard = document.getElementById("fatesCard");
+        const toggleFatesBtn = document.getElementById("toggleFatesBtn");
+        fatesCard.classList.toggle("hidden", !state.showFates);
+        toggleFatesBtn.classList.toggle("active", state.showFates);
+      }
+
+      function renderSummary() {
+        recalculatePrevBalances(state.entries);
+        const entries = state.entries;
+        const latest = entries.length ? entries[entries.length - 1] : null;
+        const currentBalance = latest ? latest.balance : 0;
+        const latestDelta = latest ? getEntryDelta(latest) : 0;
+
+        document.getElementById("heroBalance").textContent = formatNum(currentBalance);
+
+        const heroMeta = document.getElementById("heroMeta");
+        const primoWishes = Math.floor(currentBalance / 160);
+        const remainder = currentBalance % 160;
+        const totalWishes = primoWishes + state.savedFates;
+
+        let metaHtml = "";
+        if (latest) {
+          metaHtml += `<span class="meta-pill">Последняя: <strong>${escapeHtml(latest.label)}</strong></span>`;
+          metaHtml += `<span class="meta-pill ${latestDelta >= 0 ? "positive" : ""}">${formatSigned(latestDelta)} ✦</span>`;
+        }
+        if (state.savedFates > 0) {
+          metaHtml += `<span class="meta-pill fates">+${formatNum(state.savedFates)} готовых круток</span>`;
+        }
+        heroMeta.innerHTML = metaHtml;
+
+        function getPeriodGain(list, fullList) {
+          if (!list.length) return 0;
+          let gain = 0;
+          for (let i = 0; i < list.length; i++) {
+            const cur = list[i];
+            const idxInFull = fullList.indexOf(cur);
+            if (i === 0) {
+              // For the first entry in the window, compare with the immediately preceding day in full history if present
+              const prevEntry = idxInFull > 0 ? fullList[idxInFull - 1] : null;
+              const base = prevEntry ? prevEntry.balance : cur.prevBalance;
+              gain += (cur.balance - base);
+            } else {
+              const prevInWindow = list[i - 1];
+              gain += (cur.balance - prevInWindow.balance);
+            }
+          }
+          return gain;
+        }
+
+        function getPeriodGain(list, fullList) {
+          if (!list.length) return 0;
+          let gain = 0;
+          for (let i = 0; i < list.length; i++) {
+            const cur = list[i];
+            const idxInFull = fullList.indexOf(cur);
+            if (i === 0) {
+              const prevEntry = idxInFull > 0 ? fullList[idxInFull - 1] : null;
+              const base = prevEntry ? prevEntry.balance : cur.prevBalance;
+              gain += (cur.balance - base);
+            } else {
+              const prevInWindow = list[i - 1];
+              gain += (cur.balance - prevInWindow.balance);
+            }
+          }
+          return gain;
+        }
+
+        const last7 = entries.slice(-7);
+        const sum7 = getPeriodGain(last7, entries);
+        document.getElementById("stat7Days").textContent = formatSigned(sum7);
+        document.getElementById("stat7Sub").textContent = `${Math.floor(Math.max(0, sum7) / 160)} круток`;
+
+        const last30 = entries.slice(-30);
+        const sum30 = getPeriodGain(last30, entries);
+        document.getElementById("stat30Days").textContent = formatSigned(sum30);
+        document.getElementById("stat30Sub").textContent = `${Math.floor(Math.max(0, sum30) / 160)} круток`;
+
+document.getElementById("statWishes").textContent = formatNum(totalWishes);
+        if (state.savedFates > 0) {
+          document.getElementById("statWishesSub").textContent = `${primoWishes} + ${state.savedFates} суд.`;
+        } else {
+          document.getElementById("statWishesSub").textContent = `ост. ${remainder} ✦`;
+        }
+
+        const fatesInput = document.getElementById("fatesInput");
+        if (document.activeElement !== fatesInput) {
+          fatesInput.value = state.savedFates > 0 ? state.savedFates : "";
+        }
+
+        const goalInput = document.getElementById("goalInput");
+        if (document.activeElement !== goalInput) {
+          goalInput.value = state.goal || "";
+        }
+
+        const effectivePrimos = currentBalance + state.savedFates * 160;
+        const goal = Math.max(1, state.goal || 1);
+        const pct = Math.min(100, Math.round((effectivePrimos / goal) * 100));
+        const remaining = Math.max(0, goal - effectivePrimos);
+
+        document.getElementById("goalCurrentLabel").textContent =
+          state.savedFates > 0
+            ? `Запас: ${formatNum(currentBalance)} + ${state.savedFates} круток`
+            : `Текущий запас: ${formatNum(currentBalance)}`;
+        document.getElementById("goalPercentLabel").textContent = `${pct}%`;
+        document.getElementById("goalProgressFill").style.width = `${pct}%`;
+
+        if (remaining === 0) {
+          document.getElementById("goalRemainingLabel").textContent = "Цель достигнута! ✨";
+        } else {
+          document.getElementById("goalRemainingLabel").textContent =
+            `Осталось: ${formatNum(remaining)} ✦ (${Math.ceil(remaining / 160)} круток)`;
+        }
+      }
+
+      function renderChart() {
+        const svg = document.getElementById("chartSvg");
+        const slice = state.chartRange === "30" ? state.entries.slice(-30) : state.entries;
+
+        document.querySelectorAll(".range-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.chartRange === state.chartRange);
+        });
+
+        if (!slice.length) {
+          svg.innerHTML = "";
+          document.getElementById("chartLatestTag").textContent = "Нет данных";
+          return;
+        }
+
+        const rect = svg.getBoundingClientRect();
+        const width = Math.max(280, Math.round(rect.width || 420));
+        const height = Math.max(150, Math.round(rect.height || 190));
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+        const padLeft = 10;
+        const padRight = 10;
+        const padTop = 18;
+        const padBottom = 24;
+
+        const values = slice.map(e => e.balance);
+        const minVal = Math.min(...values);
+        const maxVal = Math.max(...values);
+        const span = Math.max(1, maxVal - minVal);
+
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+
+        const points = slice.map((entry, idx) => {
+          const x = slice.length === 1
+            ? padLeft + plotW / 2
+            : padLeft + (idx / (slice.length - 1)) * plotW;
+          const norm = (entry.balance - minVal) / span;
+          const y = padTop + plotH - norm * plotH;
+          return { x, y, entry };
+        });
+
+        const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+        const areaPath = `${linePath} L${points[points.length - 1].x.toFixed(1)},${(padTop + plotH).toFixed(1)} L${points[0].x.toFixed(1)},${(padTop + plotH).toFixed(1)} Z`;
+
+        const gridLines = [0, 0.5, 1].map(t => {
+          const y = (padTop + plotH * t).toFixed(1);
+          return `<line x1="${padLeft}" y1="${y}" x2="${width - padRight}" y2="${y}" stroke="rgba(132,168,219,0.12)" stroke-dasharray="3 3" />`;
+        }).join("");
+
+        const circles = points.map((p, idx) => {
+          const isLast = idx === points.length - 1;
+          return `
+            <g class="chart-point" data-point-idx="${idx}" style="cursor:pointer;">
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="transparent" />
+              <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isLast ? 4.5 : 3}" fill="${isLast ? "#DFC07A" : "#7DD3FC"}" stroke="#091220" stroke-width="1.5" />
+            </g>
+          `;
+        }).join("");
+
+        const firstLabel = escapeHtml(slice[0].label);
+        const lastLabel = escapeHtml(slice[slice.length - 1].label);
+
+        svg.innerHTML = `
+          <defs>
+            <linearGradient id="chartAreaGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#chartAreaGrad)" />
+          <path d="${linePath}" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          ${circles}
+          <text x="${padLeft}" y="${height - 5}" fill="#6E85A6" font-size="10.5">${firstLabel}</text>
+          <text x="${width - padRight}" y="${height - 5}" fill="#6E85A6" font-size="10.5" text-anchor="end">${lastLabel}</text>
+        `;
+
+        const latest = slice[slice.length - 1];
+        document.getElementById("chartLatestTag").textContent = `${latest.label}: ${formatNum(latest.balance)} ✦`;
+
+        svg.querySelectorAll(".chart-point").forEach(el => {
+          el.addEventListener("click", () => {
+            const idx = Number(el.dataset.pointIdx);
+            const pt = points[idx];
+            if (!pt) return;
+            const d = getEntryDelta(pt.entry);
+            document.getElementById("chartTooltip").innerHTML = `
+              <span>${escapeHtml(pt.entry.label)} (${formatSigned(d)} ✦)</span>
+              <strong>${formatNum(pt.entry.balance)} ✦</strong>
+            `;
+          });
+        });
+      }
+
+      function renderHistory() {
+        const list = document.getElementById("historyList");
+        const countLabel = document.getElementById("historyCountLabel");
+        countLabel.textContent = `${state.entries.length} записей`;
+
+        if (!state.entries.length) {
+          list.innerHTML = `<div class="helper-text" style="text-align:center; padding: 14px 0;">Пока нет записей. Сохрани первый баланс ✦</div>`;
+          return;
+        }
+
+        const reversed = state.entries
+          .map((entry, originalIndex) => ({ entry, originalIndex }))
+          .reverse();
+
+        list.innerHTML = reversed.map(({ entry, originalIndex }) => {
+          const delta = getEntryDelta(entry);
+          const deltaClass = delta > 0 ? "pos" : delta < 0 ? "neg" : "zero";
+          const wishes = Math.floor(entry.balance / 160);
+          const noteHtml = entry.note
+            ? `<span class="history-note">${escapeHtml(entry.note)}</span>`
+            : "";
+
+          return `
+            <div class="history-item" data-edit-index="${originalIndex}" title="Нажми, чтобы отредактировать запись">
+              <div class="history-left">
+                <div class="history-date-row">
+                  <span class="history-date">${escapeHtml(entry.label)}</span>
+                  ${noteHtml}
+                </div>
+                <div class="history-sub">
+                  ${formatNum(entry.prevBalance)} → <strong>${formatNum(entry.balance)}</strong> ✦ · ${wishes} круток
+                </div>
+              </div>
+              <div class="history-right">
+                <span class="history-delta ${deltaClass}">${formatSigned(delta)}</span>
+                <button type="button" class="edit-icon-btn" aria-label="Редактировать">✏️</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        updateStorageBanner();
+        renderVisibilityControls();
+        renderSummary();
+        renderChart();
+        renderHistory();
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function handleSaveBalance() {
+        const input = document.getElementById("balanceInput");
+        const dateInput = document.getElementById("dateInput");
+        const noteInput = document.getElementById("noteInput");
+
+        const raw = input.value.trim();
+        if (raw === "") {
+          showToast("Введи текущий баланс примогемов");
+          input.focus();
+          return;
+        }
+        const value = Math.max(0, Math.round(Number(raw)));
+        if (!Number.isFinite(value)) {
+          showToast("Некорректное число");
+          return;
+        }
+
+        const today = getTodayInfo();
+        const chosenDateKey = (dateInput.value || today.dateKey).trim();
+        const chosenLabel = formatDateKeyToLabel(chosenDateKey) || today.label;
+        const chosenNote = noteInput.value.trim();
+
+        const existingIdx = state.entries.findIndex(e => e.dateKey === chosenDateKey);
+
+        if (existingIdx !== -1) {
+          const oldBalance = state.entries[existingIdx].balance;
+          const deltaDiff = value - oldBalance;
+          state.entries[existingIdx].balance = value;
+          if (chosenNote !== "") {
+            state.entries[existingIdx].note = chosenNote;
+          }
+
+          for (let i = existingIdx + 1; i < state.entries.length; i++) {
+            state.entries[i].prevBalance = Math.max(0, state.entries[i].prevBalance + deltaDiff);
+            state.entries[i].balance = Math.max(0, state.entries[i].balance + deltaDiff);
+          }
+          showToast(`Запись за ${chosenLabel} обновлена`);
+        } else {
+          let insertIdx = state.entries.length;
+          for (let i = 0; i < state.entries.length; i++) {
+            if (state.entries[i].dateKey && chosenDateKey < state.entries[i].dateKey) {
+              insertIdx = i;
+              break;
+            }
+          }
+
+          const prevBal = insertIdx > 0 ? state.entries[insertIdx - 1].balance : 0;
+          const newEntry = {
+            id: `entry-${Date.now()}`,
+            dateKey: chosenDateKey,
+            label: chosenLabel,
+            prevBalance: prevBal,
+            balance: value,
+            note: chosenNote
+          };
+
+          state.entries.splice(insertIdx, 0, newEntry);
+
+          if (insertIdx + 1 < state.entries.length) {
+            state.entries[insertIdx + 1].prevBalance = value;
+          }
+
+          showToast(`Сохранено (${chosenLabel}): ${formatNum(value)} ✦`);
+        }
+
+        input.value = "";
+        noteInput.value = "";
+        setDefaultDateInput();
+        saveState();
+        renderAll();
+      }
+
+      function openEditModal(index) {
+        const entry = state.entries[index];
+        if (!entry) return;
+        editingIndex = index;
+
+        document.getElementById("editModalSubtitle").textContent =
+          `Запись #${index + 1} · База предыдущего дня: ${formatNum(entry.prevBalance)} ✦`;
+        document.getElementById("editCalendarInput").value = /^\d{4}-\d{2}-\d{2}$/.test(entry.dateKey) ? entry.dateKey : "";
+        document.getElementById("editDateInput").value = entry.label;
+        document.getElementById("editBalanceInput").value = entry.balance;
+        document.getElementById("editDeltaInput").value = getEntryDelta(entry);
+        document.getElementById("editNoteInput").value = entry.note || "";
+        document.getElementById("editCascadeCheck").checked = true;
+
+        updateCascadePreview();
+        document.getElementById("editModalBackdrop").classList.add("open");
+      }
+
+      function closeEditModal() {
+        editingIndex = null;
+        document.getElementById("editModalBackdrop").classList.remove("open");
+      }
+
+      function updateCascadePreview() {
+        if (editingIndex === null) return;
+        const entry = state.entries[editingIndex];
+        const newBal = Math.max(0, Math.round(Number(document.getElementById("editBalanceInput").value) || 0));
+        const diff = newBal - entry.balance;
+        const followingCount = state.entries.length - 1 - editingIndex;
+        const cascade = document.getElementById("editCascadeCheck").checked;
+        const preview = document.getElementById("cascadePreview");
+
+        if (diff === 0) {
+          preview.textContent = "Баланс не изменился (сдвиг последующих дней: 0 ✦)";
+        } else if (cascade && followingCount > 0) {
+          preview.textContent = `Сдвиг баланса: ${formatSigned(diff)} ✦ · Будет пересчитано записей после: ${followingCount}`;
+        } else if (!cascade && followingCount > 0) {
+          preview.textContent = `Сдвиг баланса: ${formatSigned(diff)} ✦ · Последующие записи останутся без сдвига`;
+        } else {
+          preview.textContent = `Изменение баланса последней записи: ${formatSigned(diff)} ✦`;
+        }
+      }
+
+      function applyEditModal() {
+        if (editingIndex === null) return;
+        const entry = state.entries[editingIndex];
+        const newCalDate = document.getElementById("editCalendarInput").value.trim();
+        const newLabel = document.getElementById("editDateInput").value.trim() || entry.label;
+        const newBalance = Math.max(0, Math.round(Number(document.getElementById("editBalanceInput").value) || 0));
+        const newNote = document.getElementById("editNoteInput").value.trim();
+        const cascade = document.getElementById("editCascadeCheck").checked;
+
+        const diff = newBalance - entry.balance;
+        if (newCalDate) {
+          entry.dateKey = newCalDate;
+        }
+        entry.label = newLabel;
+        entry.balance = newBalance;
+        entry.note = newNote;
+
+        if (cascade && diff !== 0) {
+          for (let i = editingIndex + 1; i < state.entries.length; i++) {
+            state.entries[i].prevBalance = Math.max(0, state.entries[i].prevBalance + diff);
+            state.entries[i].balance = Math.max(0, state.entries[i].balance + diff);
+          }
+        } else if (!cascade && editingIndex + 1 < state.entries.length) {
+          state.entries[editingIndex + 1].prevBalance = newBalance;
+        }
+
+        saveState();
+        renderAll();
+        closeEditModal();
+        showToast(cascade && diff !== 0 ? "Запись и следующие дни пересчитаны" : "Запись обновлена");
+      }
+
+      document.getElementById("saveBalanceBtn").addEventListener("click", handleSaveBalance);
+      document.getElementById("balanceInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") handleSaveBalance();
+      });
+      document.getElementById("noteInput").addEventListener("keydown", e => {
+        if (e.key === "Enter") handleSaveBalance();
+      });
+      document.getElementById("setTodayBtn").addEventListener("click", () => {
+        setDefaultDateInput();
+        showToast(`Установлена сегодняшняя дата (${getTodayInfo().label})`);
+      });
+
+      document.getElementById("editCalendarInput").addEventListener("change", e => {
+        const val = e.target.value;
+        if (val) {
+          document.getElementById("editDateInput").value = formatDateKeyToLabel(val);
+        }
+      });
+
+      document.getElementById("toggleGoalBtn").addEventListener("click", () => {
+        state.showGoal = !state.showGoal;
+        saveState();
+        renderVisibilityControls();
+      });
+      document.getElementById("hideGoalBtn").addEventListener("click", () => {
+        state.showGoal = false;
+        saveState();
+        renderVisibilityControls();
+      });
+
+      document.getElementById("toggleFatesBtn").addEventListener("click", () => {
+        state.showFates = !state.showFates;
+        saveState();
+        renderVisibilityControls();
+      });
+      document.getElementById("hideFatesBtn").addEventListener("click", () => {
+        state.showFates = false;
+        saveState();
+        renderVisibilityControls();
+      });
+
+      document.getElementById("saveFatesBtn").addEventListener("click", () => {
+        const val = Math.max(0, Math.round(Number(document.getElementById("fatesInput").value) || 0));
+        state.savedFates = val;
+        saveState();
+        renderSummary();
+        showToast(`Готовые крутки: ${val}`);
+      });
+
+      document.querySelectorAll("[data-fate-step]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const step = Number(btn.dataset.fateStep);
+          state.savedFates = Math.max(0, state.savedFates + step);
+          saveState();
+          renderSummary();
+          showToast(`Готовые крутки: ${state.savedFates}`);
+        });
+      });
+
+      document.getElementById("saveGoalBtn").addEventListener("click", () => {
+        const val = Math.round(Number(document.getElementById("goalInput").value) || 0);
+        if (val <= 0) {
+          showToast("Укажи цель больше 0");
+          return;
+        }
+        state.goal = val;
+        saveState();
+        renderSummary();
+        showToast(`Цель задана: ${formatNum(val)} ✦`);
+      });
+
+      document.querySelectorAll(".range-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.chartRange = btn.dataset.chartRange === "all" ? "all" : "30";
+          saveState();
+          renderChart();
+        });
+      });
+
+      document.getElementById("historyList").addEventListener("click", e => {
+        const item = e.target.closest("[data-edit-index]");
+        if (!item) return;
+        const idx = Number(item.dataset.editIndex);
+        if (Number.isFinite(idx)) openEditModal(idx);
+      });
+
+      document.getElementById("editBalanceInput").addEventListener("input", () => {
+        if (editingIndex === null) return;
+        const entry = state.entries[editingIndex];
+        const bal = Math.max(0, Math.round(Number(document.getElementById("editBalanceInput").value) || 0));
+        document.getElementById("editDeltaInput").value = bal - entry.prevBalance;
+        updateCascadePreview();
+      });
+
+      document.getElementById("editDeltaInput").addEventListener("input", () => {
+        if (editingIndex === null) return;
+        const entry = state.entries[editingIndex];
+        const delta = Math.round(Number(document.getElementById("editDeltaInput").value) || 0);
+        document.getElementById("editBalanceInput").value = Math.max(0, entry.prevBalance + delta);
+        updateCascadePreview();
+      });
+
+      document.getElementById("editCascadeCheck").addEventListener("change", updateCascadePreview);
+      document.getElementById("cancelEditBtn").addEventListener("click", closeEditModal);
+      document.getElementById("applyEditBtn").addEventListener("click", applyEditModal);
+
+      document.getElementById("editModalBackdrop").addEventListener("click", e => {
+        if (e.target === e.currentTarget) closeEditModal();
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const payload = JSON.stringify(state, null, 2);
+        const blob = new Blob([payload], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const today = getTodayInfo().dateKey;
+        a.href = url;
+        a.download = `primogem-tracker-${today}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("Резервная копия скачана");
+      });
+
+      const importInput = document.getElementById("importFileInput");
+      document.getElementById("importBtn").addEventListener("click", () => {
+        importInput.value = "";
+        importInput.click();
+      });
+
+      importInput.addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || !Array.isArray(parsed.entries) || !parsed.entries.length) {
+              throw new Error("Invalid format");
+            }
+            state = sanitizeState(parsed);
+            saveState();
+            renderAll();
+            showToast("Данные успешно импортированы");
+          } catch (err) {
+            showToast("Ошибка чтения JSON-файла");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById("resetSeedBtn").addEventListener("click", () => {
+        if (!confirm("Вернуть исходные 38 записей фарма до Царицы? Текущие изменения будут заменены.")) return;
+        state.entries = cloneSeedEntries();
+        saveState();
+        renderAll();
+        showToast("Восстановлена исходная история");
+      });
+
+      setDefaultDateInput();
+      renderAll();
+    })();
+  </script>
+  <script>
+    // PWA: доступно только на HTTPS или localhost (GitHub Pages подходит).
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js", { scope: "./" })
+          .catch(error => console.warn("Не удалось зарегистрировать Service Worker:", error));
+      });
+    }
+  </script>
+</body>
+</html>
